@@ -1,0 +1,38 @@
+name: Deploy
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag à déployer (rollback)"
+        required: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # needs: [publish]   # à brancher sur le job qui publie l'image
+    steps:
+      - name: Déterminer le tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: echo "value=${INPUT_TAG:-$GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Préparer SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Déployer
+        env:
+          TAG: ${{ steps.tag.outputs.value }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: ssh -i ~/.ssh/id_deploy "$SSH_USER@$SSH_HOST" "$TAG"
