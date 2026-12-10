@@ -16,4 +16,6 @@ server.listen(port, "0.0.0.0", () => {
   console.log(`cicd-demo ${version} écoute sur ${port}`);
 });
 
-process.on("SIGTERM", () => server.close(() => process.exit(0)));
+for (const signal of ["SIGTERM", "SIGINT"]) {
+  process.on(signal, () => server.close(() => process.exit(0)));
+}
