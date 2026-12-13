@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]      # les tags sont gérés par publish.yml
+  pull_request:
+  workflow_call:          # permet à publish.yml de réutiliser cette CI
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Tests
+        working-directory: app
+        run: node --test
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build de l'image (sans publication)
+        uses: docker/build-push-action@v7
+        with:
+          context: ./app
+          push: false
