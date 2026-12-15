@@ -6,7 +6,7 @@ const port = Number(process.env.PORT ?? 3000);
 const server = createServer((req, res) => {
   res.setHeader("content-type", "application/json");
   if (req.url === "/health") {
-    res.end(JSON.stringify({ status: "ok" }));
+    res.end(JSON.stringify({ status: "ok", version }));
     return;
   }
   res.end(JSON.stringify({ app: "cicd-demo", version }));

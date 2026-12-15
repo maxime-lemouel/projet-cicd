@@ -31,3 +31,8 @@ jobs:
           build-args: |
             APP_VERSION=${{ github.ref_name }}
           tags: ghcr.io/maxime-lemouel/projet-cicd:${{ github.ref_name }}
+        
+  deploy:
+    needs: publish
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
