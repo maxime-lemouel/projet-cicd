@@ -6,6 +6,7 @@ const port = Number(process.env.PORT ?? 3000);
 const server = createServer((req, res) => {
   res.setHeader("content-type", "application/json");
   if (req.url === "/health") {
+    if (version.includes("bad")) res.statusCode = 503;
     res.end(JSON.stringify({ status: "ok", version }));
     return;
   }
